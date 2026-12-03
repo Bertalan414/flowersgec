@@ -1,5 +1,5 @@
 <script setup>
-import { createFlowers, getFlowers } from '../api/flowers';
+import { createFlowers, deleteFlowers, getFlowers } from '../api/flowers';
 </script>
 
 <script>
@@ -21,8 +21,14 @@ export default{
             this.flowers=await getFlowers();
         },
         async addFlowers(){
-            this.flowers=await createFlowers();
-        }
+            await createFlowers(this.newFlower);
+            await this.loadFlowers();
+        },
+        async destroyFlower(){
+            await deleteFlowers(this.flower.id);
+            await this.loadFlowers();
+        },
+        
     },
     mounted(){
         this.loadFlowers();
@@ -31,15 +37,17 @@ export default{
 
 </script>
 <template>
-    <form>
+    <form @submit.prevent="addFlowers">
         <label for="name">Name:</label>
-        <input type="text" name="name">
+        <input type="text" v-model="newFlower.name" name="name">
         <label for="color">Color:</label>
-        <input type="text" name="color">
+        <input type="text" v-model="newFlower.color" name="color">
         <label for="image">Image:</label>
-        <input type="text" name="image">
+        <input type="text" v-model="newFlower.image" name="image">
         <label for="isAngiosperm">Zárvatermő:</label>
-        <input type="checkbox" name="isAngiosperm">
+        <input type="checkbox" v-model="newFlower.isAngiosperm" name="isAngiosperm">
+
+        <button type="submit">Beküldés</button>
     </form>
     <table>
         <thead class="">
@@ -58,6 +66,7 @@ export default{
                 <td>{{ flower.color }}</td>
                 <td><img :src="flower.image" :alt="flower.name"></td>
                 <td>{{ flower.isAngiosperm ? "Zárvatermő" : "nyitvatermő" }}</td>
+                <td><button v-on:click="destroyFlower(flower.id)">Delete</button></td>
             </tr>
         </tbody>
     </table>
